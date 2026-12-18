@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 import sqlite3
@@ -44,6 +45,24 @@ def load(db, source):
         print(f"{table}: {count:,} rows")
 
 
+def is_iso_date(value):
+    """Return whether the export field is a real YYYY-MM-DD calendar date."""
+    if not isinstance(value, str):
+        return False
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
+def run_checks(db):
+    db.create_function("is_iso_date", 1, is_iso_date, deterministic=True)
+    sql = Path(__file__).with_name("sql") / "checks.sql"
+    for statement in sql.read_text().strip().split(";"):
+        if statement.strip():
+            yield db.execute(statement).fetchone()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path, help="Directory containing Sales.* CSVs")
@@ -54,12 +73,9 @@ def main():
             db.execute(f"CREATE INDEX idx_{table} ON {table} ({key})")
         print("\nCase     Exceptions")
         failures = 0
-        sql = Path(__file__).with_name("sql") / "checks.sql"
-        for statement in sql.read_text().strip().split(";"):
-            if statement.strip():
-                case, count = db.execute(statement).fetchone()
-                print(f"{case:<9}{count:>10,}")
-                failures += count != 0
+        for case, count in run_checks(db):
+            print(f"{case:<9}{count:>10,}")
+            failures += count != 0
         print(f"Checks with exceptions: {failures}")
         return int(failures > 0)
 

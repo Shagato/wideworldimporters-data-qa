@@ -12,7 +12,7 @@ Run the linked [SQL checks](../sql/checks.sql) on the same snapshot of all four 
 | WWI-06 | Invoice-line parent | Invoice line without a matching invoice |
 | WWI-07 | Optional invoice order | Invoice with a populated order ID that does not resolve |
 | WWI-08 | Customer consistency | Linked invoice and order with different or missing customer IDs |
-| WWI-09 | Date sequence | Linked invoice dated before the order, or missing either date |
+| WWI-09 | Calendar date and sequence | A linked invoice/order pair with a missing or invalid YYYY-MM-DD date, or an invoice dated before its order |
 | WWI-10 | Ordered quantity | Order line with a missing or nonpositive quantity |
 | WWI-11 | Invoice extension | Missing arithmetic input or extended amount differs from quantity × unit price + recorded tax |
 | WWI-12 | Invoice detail | Invoice with zero lines |

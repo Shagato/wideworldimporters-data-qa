@@ -23,7 +23,9 @@ WHERE i.OrderID IS NOT NULL
 SELECT 'WWI-08', COUNT(*) FROM Invoices i JOIN Orders o USING (OrderID)
 WHERE i.CustomerID IS NOT o.CustomerID OR o.CustomerID IS NULL;
 SELECT 'WWI-09', COUNT(*) FROM Invoices i JOIN Orders o USING (OrderID)
-WHERE i.InvoiceDate IS NULL OR o.OrderDate IS NULL OR i.InvoiceDate < o.OrderDate;
+WHERE NOT is_iso_date(i.InvoiceDate)
+   OR NOT is_iso_date(o.OrderDate)
+   OR i.InvoiceDate < o.OrderDate;
 SELECT 'WWI-10', COUNT(*) FROM OrderLines
 WHERE Quantity IS NULL OR Quantity <= 0;
 SELECT 'WWI-11', COUNT(*) FROM InvoiceLines
