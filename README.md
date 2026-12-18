@@ -16,6 +16,6 @@ python3 -B audit.py /path/to/auto-ontology-eval/datasets/wideworldimporters/data
 
 The audit loads four CSVs into a fresh in-memory database. It reads only the columns needed for the checks and represents money in integer cents. Each case prints an exception count. A nonzero count yields exit status 1. The source exports stay untouched.
 
-## Verify date validation
+## Verify the audit with controlled inputs
 
-Run `python3 -B -m unittest -v` to exercise WWI-09 with valid, missing, malformed and out-of-sequence dates. This regression test uses an in-memory fixture and does not need the CSV exports.
+Run `python3 -B -m unittest -v` to exercise date validation and check that the audit flags an orphaned invoice line and a one-cent extension discrepancy. These checks use in-memory fixtures and run without the sample exports.
